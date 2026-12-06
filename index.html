@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة الأنظمة البرمجية | Systems Showcase & CMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            primary: 'var(--primary-color, #4f46e5)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --primary-color: #4f46e5;
+    }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+    }
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+    .text-primary-custom {
+      color: var(--primary-color);
+    }
+    .border-primary-custom {
+      border-color: var(--primary-color);
+    }
+    .bg-primary-soft {
+      background-color: color-mix(in srgb, var(--primary-color) 12%, transparent);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Navbar -->
+  <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl btn-primary flex items-center justify-center font-extrabold text-xl shadow-sm">
+          S
+        </div>
+        <div>
+          <span id="navBrandName" class="font-extrabold text-lg text-slate-900 block leading-tight">تك سيستمز</span>
+          <span class="text-xs text-slate-500">حلول برمجية متكاملة</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btnViewStore" onclick="switchView('store')" class="px-3 py-2 rounded-lg text-sm font-bold bg-slate-100 text-slate-900 transition">
+          معرض الأنظمة
+        </button>
+        <button id="btnViewAdmin" onclick="openAdminGate()" class="px-3.5 py-2 rounded-lg text-sm font-bold btn-primary shadow-sm flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>لوحة التحكم</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== STOREFRONT VIEW ==================== -->
+  <main id="storeView">
+    <!-- Hero Section -->
+    <section class="bg-white border-b border-slate-200 py-12 sm:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-primary-soft text-primary-custom mb-4">
+          أنظمة جاهزة وقابلة للتخصيص 100%
+        </span>
+        <h1 id="heroTitle" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4 leading-tight">
+          أنظمة برمجية ذكية لإدارة وتطوير أعمالك
+        </h1>
+        <p id="heroSubtitle" class="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 mb-8">
+          استكشف مجموعتنا من الأنظمة المتكاملة للمحاسبة، نقاط البيع، وإدارة الشركات. جرب النسخة التفاعلية أو اطلب نسختك الخاصة الآن.
+        </p>
+
+        <!-- Search & Category Filter -->
+        <div class="max-w-3xl mx-auto flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <input type="text" id="searchInput" oninput="renderSystems()" placeholder="ابحث عن نظام (مثلاً: محاسبة، POS، مطاعم...)" class="w-full pl-4 pr-10 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 text-sm">
+            <svg class="w-5 h-5 text-slate-400 absolute right-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <select id="categoryFilter" onchange="renderSystems()" class="px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-700 focus:outline-none">
+            <option value="all">جميع التصنيفات</option>
+            <option value="ERP ومحاسبة">ERP ومحاسبة</option>
+            <option value="نقاط بيع POS">نقاط بيع POS</option>
+            <option value="إدارة وعيادات">إدارة وعيادات</option>
+            <option value="متاجر وتطبيقات">متاجر وتطبيقات</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Systems Grid -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-extrabold text-slate-900">الأنظمة المتوفرة</h2>
+        <span id="systemsCountBadge" class="text-sm text-slate-500 font-semibold"></span>
+      </div>
+
+      <div id="systemsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards injected dynamically -->
+      </div>
+    </section>
+
+    <!-- Custom Request Banner -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div class="bg-slate-900 rounded-2xl p-8 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6">
+        <div>
+          <h3 class="text-2xl font-extrabold mb-2">تحتاج نظام مخصص لشركتك من الصفر؟</h3>
+          <p class="text-slate-300 text-sm sm:text-base">نصمم ونبرمج لك نظاماً خاصاً يناسب دورة عملك بالكامل مع لوحة تحكم شاملة.</p>
+        </div>
+        <button onclick="openInquiryModal('طلب برمجة نظام مخصص')" class="px-6 py-3.5 rounded-xl btn-primary font-bold text-sm whitespace-nowrap shadow-lg">
+          اطلب استشارة مجانية الآن
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ADMIN DASHBOARD VIEW ==================== -->
+  <main id="adminView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Admin Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-6">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900">لوحة التحكم الشاملة (Admin CMS)</h1>
+        <p class="text-sm text-slate-500">تحكم كامل بالأنظمة، الطلبات، وإعدادات وهوية الموقع</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openSystemFormModal()" class="px-4 py-2.5 rounded-xl btn-primary text-sm font-bold flex items-center gap-1.5 shadow-sm">
+          <span>+ إضافة سيستم جديد</span>
+        </button>
+        <button onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">
+          خروج
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200">
+        <span class="text-xs font-bold text-slate-500">إجمالي الأنظمة</span>
+        <p id="statTotalSystems" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200">
+        <span class="text-xs font-bold text-slate-500">الأنظمة المعروضة</span>
+        <p id="statActiveSystems" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200">
+        <span class="text-xs font-bold text-slate-500">طلبات العملاء</span>
+        <p id="statTotalInquiries" class="text-2xl font-extrabold text-primary-custom mt-1">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200">
+        <span class="text-xs font-bold text-slate-500">إجمالي المشاهدات</span>
+        <p id="statTotalViews" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+      </div>
+    </div>
+
+    <!-- Admin Tabs -->
+    <div class="flex gap-2 border-b border-slate-200 mb-6 overflow-x-auto pb-1">
+      <button onclick="switchAdminTab('systems')" id="tabBtnSystems" class="px-4 py-2.5 rounded-t-xl font-bold text-sm bg-white border border-b-0 border-slate-200 text-primary-custom">
+        إدارة الأنظمة
+      </button>
+      <button onclick="switchAdminTab('inquiries')" id="tabBtnInquiries" class="px-4 py-2.5 rounded-t-xl font-bold text-sm text-slate-500 hover:text-slate-800">
+        طلبات واستفسارات العملاء
+      </button>
+      <button onclick="switchAdminTab('settings')" id="tabBtnSettings" class="px-4 py-2.5 rounded-t-xl font-bold text-sm text-slate-500 hover:text-slate-800">
+        إعدادات وهوية الموقع
+      </button>
+    </div>
+
+    <!-- Tab 1: Manage Systems -->
+    <div id="adminTabSystems" class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <tr>
+              <th class="py-3.5 px-4 font-bold">النظام</th>
+              <th class="py-3.5 px-4 font-bold">التصنيف</th>
+              <th class="py-3.5 px-4 font-bold">السعر</th>
+              <th class="py-3.5 px-4 font-bold">الحالة</th>
+              <th class="py-3.5 px-4 font-bold">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="adminSystemsTable" class="divide-y divide-slate-100">
+            <!-- Rows injected dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 2: Manage Inquiries -->
+    <div id="adminTabInquiries" class="hidden bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <tr>
+              <th class="py-3.5 px-4 font-bold">اسم العميل</th>
+              <th class="py-3.5 px-4 font-bold">رقم الهاتف / واتساب</th>
+              <th class="py-3.5 px-4 font-bold">النظام المطلوب</th>
+              <th class="py-3.5 px-4 font-bold">ملاحظات</th>
+              <th class="py-3.5 px-4 font-bold">الحالة</th>
+              <th class="py-3.5 px-4 font-bold">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="adminInquiriesTable" class="divide-y divide-slate-100">
+            <!-- Rows injected dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 3: Site Settings -->
+    <div id="adminTabSettings" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm max-w-2xl">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-4">تخصيص هوية ونصوص الموقع</h3>
+      <form onsubmit="saveSiteSettings(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">اسم المنصة / الشركة</label>
+          <input type="text" id="setBrandName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">العنوان الرئيسي (Hero Title)</label>
+          <input type="text" id="setHeroTitle" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">الوصف التعريفي</label>
+          <textarea id="setHeroSubtitle" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">رقم الواتساب للتواصل المباشر</label>
+            <input type="text" id="setWhatsapp" placeholder="96170000000" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" dir="ltr">
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">اللون الأساسي للموقع</label>
+            <input type="color" id="setAccentColor" class="w-full h-10 p-1 rounded-xl border border-slate-300 cursor-pointer">
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">رمز الدخول للوحة التحكم (PIN)</label>
+          <input type="text" id="setAdminPin" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" dir="ltr">
+        </div>
+        <div class="pt-2 flex items-center gap-3">
+          <button type="submit" class="px-6 py-2.5 rounded-xl btn-primary font-bold text-sm shadow-sm">
+            حفظ التغييرات فوراً
+          </button>
+          <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-xs">
+            إعادة ضبط البيانات الافتراضية
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. System Details Modal -->
+  <div id="detailsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="relative h-56 bg-slate-200">
+        <img id="modalSysImg" src="" alt="" class="w-full h-full object-cover">
+        <button onclick="closeModal('detailsModal')" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/90 text-slate-800 font-bold flex items-center justify-center shadow">✕</button>
+      </div>
+      <div class="p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span id="modalSysCategory" class="px-3 py-1 rounded-full text-xs font-bold bg-primary-soft text-primary-custom"></span>
+          <span id="modalSysPrice" class="text-xl font-extrabold text-slate-900"></span>
+        </div>
+        <h3 id="modalSysName" class="text-2xl font-extrabold text-slate-900 mb-3"></h3>
+        <p id="modalSysDesc" class="text-slate-600 text-sm leading-relaxed mb-5"></p>
+        
+        <h4 class="font-bold text-slate-900 text-sm mb-2">أبرز مميزات النظام:</h4>
+        <ul id="modalSysFeatures" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-6 text-sm text-slate-700"></ul>
+
+        <div class="flex flex-wrap gap-3 pt-4 border-t border-slate-100">
+          <button id="modalOrderBtn" class="flex-1 py-3 px-4 rounded-xl btn-primary font-bold text-sm text-center">
+            اطلب هذا النظام الآن
+          </button>
+          <a id="modalDemoBtn" href="#" target="_blank" class="py-3 px-5 rounded-xl border border-slate-300 hover:bg-slate-50 font-bold text-sm text-slate-700">
+            معاينة حية (Live Demo) ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Inquiry / Order Modal -->
+  <div id="inquiryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">طلب نظام / تواصل سريع</h3>
+        <button onclick="closeModal('inquiryModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form onsubmit="submitInquiry(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">النظام المطلوب</label>
+          <input type="text" id="inqSystemName" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-bold text-slate-800">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">الاسم الكامل / اسم الشركة</label>
+          <input type="text" id="inqClientName" required placeholder="أدخل اسمك" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف أو الواتساب</label>
+          <input type="tel" id="inqPhone" required placeholder="مثال: 0096170123456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" dir="ltr">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">تفاصيل إضافية (اختياري)</label>
+          <textarea id="inqNotes" rows="2" placeholder="أي تعديلات أو استفسارات..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl btn-primary font-bold text-sm shadow">
+          إرسال الطلب
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Add/Edit System Modal (Admin) -->
+  <div id="systemFormModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="sysFormTitle" class="text-lg font-extrabold text-slate-900">إضافة سيستم جديد</h3>
+        <button onclick="closeModal('systemFormModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form onsubmit="saveSystemForm(event)" class="space-y-3.5">
+        <input type="hidden" id="editSysId">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم النظام</label>
+            <input type="text" id="formSysName" required placeholder="مثال: Leader ERP" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">التصنيف</label>
+            <select id="formSysCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <option value="ERP ومحاسبة">ERP ومحاسبة</option>
+              <option value="نقاط بيع POS">نقاط بيع POS</option>
+              <option value="إدارة وعيادات">إدارة وعيادات</option>
+              <option value="متاجر وتطبيقات">متاجر وتطبيقات</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">السعر أو الباقة</label>
+            <input type="text" id="formSysPrice" required placeholder="مثال: $250 أو اشتراك شهري" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رابط المعاينة (Demo URL)</label>
+            <input type="url" id="formSysDemo" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" dir="ltr">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">رابط صورة النظام</label>
+          <input type="url" id="formSysImg" placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" dir="ltr">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">وصف مختصر للبطاقة</label>
+          <input type="text" id="formSysShort" required placeholder="سطر واحد يلخص وظيفة النظام" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">الوصف التفصيلي الكامل</label>
+          <textarea id="formSysDesc" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">المميزات (افصل بين كل ميزة بفاصلة ,)</label>
+          <input type="text" id="formSysFeatures" required placeholder="دعم الفاتورة الإلكترونية, تعدد المخازن, تقارير أرباح" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <input type="checkbox" id="formSysVisible" checked class="w-4 h-4 rounded">
+          <label for="formSysVisible" class="text-xs font-bold text-slate-700">إظهار النظام للزوار في الموقع</label>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl btn-primary font-bold text-sm shadow mt-2">
+          حفظ بيانات النظام
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Admin PIN Gate Modal -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-primary-soft text-primary-custom flex items-center justify-center mx-auto mb-3 font-extrabold text-xl">🔒</div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1">دخول الإدارة</h3>
+      <p class="text-xs text-slate-500 mb-4">أدخل رمز المرور (الافتراضي: 1234)</p>
+      <form onsubmit="verifyPin(event)" class="space-y-3">
+        <input type="password" id="pinInput" placeholder="••••" required class="w-full text-center tracking-widest text-lg font-bold px-4 py-2.5 rounded-xl border border-slate-300" dir="ltr">
+        <button type="submit" class="w-full py-2.5 rounded-xl btn-primary font-bold text-sm">دخول</button>
+        <button type="button" onclick="closeModal('pinModal')" class="w-full py-2 text-xs text-slate-500 font-bold">إلغاء</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Button -->
+  <a id="floatingWhatsapp" href="#" target="_blank" class="fixed bottom-5 left-5 z-30 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-3 rounded-full shadow-lg flex items-center gap-2 font-bold text-sm transition">
+    <span>تواصل واتساب</span>
+  </a>
+
+  <script>
+    // Default Initial Data
+    const DEFAULT_STATE = {
+      settings: {
+        brandName: 'Leader Tech Systems',
+        heroTitle: 'أنظمة برمجية ذكية لإدارة وتطوير أعمالك',
+        heroSubtitle: 'استكشف مجموعتنا من الأنظمة المتكاملة للمحاسبة، نقاط البيع، وإدارة الشركات. جرب النسخة التفاعلية أو اطلب نسختك الخاصة الآن.',
+        whatsapp: '96170000000',
+        accentColor: '#4f46e5',
+        adminPin: '1234'
+      },
+      systems: [
+        {
+          id: 'sys-1',
+          name: 'Leader ERP System',
+          category: 'ERP ومحاسبة',
+          price: '$450',
+          shortDesc: 'نظام محاسبي وإداري متكامل للشركات والمستودعات والمبيعات.',
+          description: 'نظام ERP سحابي ومحلي مصمم لإدارة كافة عمليات الشركة من فواتير، مخازن، حسابات عامة، رواتب، وتقارير أرباح وخسائر لحظية بدقة عالية.',
+          image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
+          demoUrl: 'https://example.com',
+          features: ['إدارة المخازن والفروع', 'تقارير مالية وأرباح لحظية', 'نظام صلاحيات للموظفين', 'دعم تعدد العملات والضرائب'],
+          visible: true,
+          views: 124
+        },
+        {
+          id: 'sys-2',
+          name: 'نظام POS والحسابات الشامل',
+          category: 'نقاط بيع POS',
+          price: '$290',
+          shortDesc: 'كاشير سريع للمتاجر والسوبرماركت والمطاعم مع جرد آلي.',
+          description: 'واجهة كاشير فائقة السرعة تدعم قارئ الباركود، شاشات اللمس، إدارة الطاولات للمطاعم، وربط مباشر مع المخزون وحسابات الموردين.',
+          image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80',
+          demoUrl: 'https://example.com',
+          features: ['يعمل أونلاين وأوفلاين', 'دعم قارئ الباركود والطابعات', 'إدارة الديون والعملاء', 'جرد يومي بضغطة زر'],
+          visible: true,
+          views: 98
+        },
+        {
+          id: 'sys-3',
+          name: 'ClinicPro لإدارة العيادات',
+          category: 'إدارة وعيادات',
+          price: '$320',
+          shortDesc: 'تنظيم المواعيد، ملفات المرضى، والوصفات الطبية إلكترونياً.',
+          description: 'نظام متكامل للأطباء والمراكز الطبية لتنظيم حجوزات المرضى، حفظ التاريخ المرضي والأشعة، وإدارة حسابات العيادة بسهولة تامة.',
+          image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80',
+          demoUrl: 'https://example.com',
+          features: ['جدول مواعيد ذكي', 'أرشيف إلكتروني للمرضى', 'طباعة وصفات طبية', 'تذكير عبر واتساب'],
+          visible: true,
+          views: 65
+        }
+      ],
+      inquiries: [
+        {
+          id: 'inq-1',
+          systemName: 'Leader ERP System',
+          clientName: 'شركة الأفق للتجارة',
+          phone: '+961 71 234 567',
+          notes: 'نرغب بعرض سعر لنسخة تدعم 3 فروع.',
+          status: 'جديد'
+        }
+      ]
+    };
+
+    let appState = JSON.parse(localStorage.getItem('custom_systems_cms_v1')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let isAdminLoggedIn = false;
+
+    function saveState() {
+      localStorage.setItem('custom_systems_cms_v1', JSON.stringify(appState));
+      applySettings();
+      renderSystems();
+      renderAdminData();
+    }
+
+    function applySettings() {
+      const s = appState.settings;
+      document.documentElement.style.setProperty('--primary-color', s.accentColor);
+      document.getElementById('navBrandName').textContent = s.brandName;
+      document.getElementById('heroTitle').textContent = s.heroTitle;
+      document.getElementById('heroSubtitle').textContent = s.heroSubtitle;
+      document.getElementById('floatingWhatsapp').href = `https://wa.me/${s.whatsapp.replace(/[^0-9]/g, '')}`;
+
+      // Populate settings form
+      document.getElementById('setBrandName').value = s.brandName;
+      document.getElementById('setHeroTitle').value = s.heroTitle;
+      document.getElementById('setHeroSubtitle').value = s.heroSubtitle;
+      document.getElementById('setWhatsapp').value = s.whatsapp;
+      document.getElementById('setAccentColor').value = s.accentColor;
+      document.getElementById('setAdminPin').value = s.adminPin;
+    }
+
+    function renderSystems() {
+      const grid = document.getElementById('systemsGrid');
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+
+      const visibleSystems = appState.systems.filter(sys => {
+        if (!sys.visible) return false;
+        const matchQuery = sys.name.toLowerCase().includes(query) || sys.shortDesc.toLowerCase().includes(query);
+        const matchCat = cat === 'all' || sys.category === cat;
+        return matchQuery && matchCat;
+      });
+
+      document.getElementById('systemsCountBadge').textContent = `${visibleSystems.length} أنظمة`;
+
+      if (visibleSystems.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-bold">لا توجد أنظمة مطابقة لبحثك حالياً.</div>`;
+        return;
+      }
+
+      grid.innerHTML = visibleSystems.map(sys => `
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="relative h-48 bg-slate-100">
+            <img src="${sys.image || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80'}" alt="${sys.name}" class="w-full h-full object-cover">
+            <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold bg-white/95 text-slate-800 shadow-sm">
+              ${sys.category}
+            </span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <h3 class="font-extrabold text-lg text-slate-900">${sys.name}</h3>
+              <span class="font-extrabold text-primary-custom text-base whitespace-nowrap">${sys.price}</span>
+            </div>
+            <p class="text-slate-600 text-sm mb-4 line-clamp-2 flex-1">${sys.shortDesc}</p>
+            <div class="flex gap-2 pt-3 border-t border-slate-100">
+              <button onclick="openDetailsModal('${sys.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">
+                التفاصيل والمميزات
+              </button>
+              <button onclick="openInquiryModal('${sys.name}')" class="py-2.5 px-4 rounded-xl btn-primary font-bold text-xs transition">
+                طلب النظام
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openDetailsModal(id) {
+      const sys = appState.systems.find(s => s.id === id);
+      if (!sys) return;
+      sys.views = (sys.views || 0) + 1;
+      saveState();
+
+      document.getElementById('modalSysImg').src = sys.image || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80';
+      document.getElementById('modalSysCategory').textContent = sys.category;
+      document.getElementById('modalSysPrice').textContent = sys.price;
+      document.getElementById('modalSysName').textContent = sys.name;
+      document.getElementById('modalSysDesc').textContent = sys.description;
+      document.getElementById('modalSysFeatures').innerHTML = sys.features.map(f => `
+        <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">✓</span><span>${f}</span></li>
+      `).join('');
+
+      const demoBtn = document.getElementById('modalDemoBtn');
+      if (sys.demoUrl) {
+        demoBtn.href = sys.demoUrl;
+        demoBtn.classList.remove('hidden');
+      } else {
+        demoBtn.classList.add('hidden');
+      }
+
+      document.getElementById('modalOrderBtn').onclick = () => {
+        closeModal('detailsModal');
+        openInquiryModal(sys.name);
+      };
+
+      document.getElementById('detailsModal').classList.remove('hidden');
+    }
+
+    function openInquiryModal(systemName) {
+      document.getElementById('inqSystemName').value = systemName;
+      document.getElementById('inqClientName').value = '';
+      document.getElementById('inqPhone').value = '';
+      document.getElementById('inqNotes').value = '';
+      document.getElementById('inquiryModal').classList.remove('hidden');
+    }
+
+    function submitInquiry(e) {
+      e.preventDefault();
+      appState.inquiries.unshift({
+        id: 'inq-' + Date.now(),
+        systemName: document.getElementById('inqSystemName').value,
+        clientName: document.getElementById('inqClientName').value,
+        phone: document.getElementById('inqPhone').value,
+        notes: document.getElementById('inqNotes').value || '-',
+        status: 'جديد'
+      });
+      saveState();
+      closeModal('inquiryModal');
+      alert('تم إرسال طلبك بنجاح! سنتواصل معك في أقرب وقت.');
+    }
+
+    // Admin Gate & Views
+    function openAdminGate() {
+      if (isAdminLoggedIn) {
+        switchView('admin');
+      } else {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinModal').classList.remove('hidden');
+      }
+    }
+
+    function verifyPin(e) {
+      e.preventDefault();
+      if (document.getElementById('pinInput').value === appState.settings.adminPin) {
+        isAdminLoggedIn = true;
+        closeModal('pinModal');
+        switchView('admin');
+      } else {
+        alert('رمز الدخول غير صحيح!');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      switchView('store');
+    }
+
+    function switchView(view) {
+      if (view === 'admin') {
+        document.getElementById('storeView').classList.add('hidden');
+        document.getElementById('adminView').classList.remove('hidden');
+        renderAdminData();
+      } else {
+        document.getElementById('adminView').classList.add('hidden');
+        document.getElementById('storeView').classList.remove('hidden');
+      }
+    }
+
+    function switchAdminTab(tab) {
+      ['Systems', 'Inquiries', 'Settings'].forEach(t => {
+        const lower = t.toLowerCase();
+        document.getElementById('adminTab' + t).classList.toggle('hidden', lower !== tab);
+        const btn = document.getElementById('tabBtn' + t);
+        if (lower === tab) {
+          btn.className = 'px-4 py-2.5 rounded-t-xl font-bold text-sm bg-white border border-b-0 border-slate-200 text-primary-custom';
+        } else {
+          btn.className = 'px-4 py-2.5 rounded-t-xl font-bold text-sm text-slate-500 hover:text-slate-800';
+        }
+      });
+    }
+
+    function renderAdminData() {
+      // Stats
+      document.getElementById('statTotalSystems').textContent = appState.systems.length;
+      document.getElementById('statActiveSystems').textContent = appState.systems.filter(s => s.visible).length;
+      document.getElementById('statTotalInquiries').textContent = appState.inquiries.length;
+      document.getElementById('statTotalViews').textContent = appState.systems.reduce((acc, s) => acc + (s.views || 0), 0);
+
+      // Systems Table
+      document.getElementById('adminSystemsTable').innerHTML = appState.systems.map(sys => `
+        <tr>
+          <td class="py-3.5 px-4 font-bold text-slate-900">${sys.name}</td>
+          <td class="py-3.5 px-4 text-slate-600">${sys.category}</td>
+          <td class="py-3.5 px-4 font-bold text-primary-custom">${sys.price}</td>
+          <td class="py-3.5 px-4">
+            <button onclick="toggleSystemVisibility('${sys.id}')" class="px-2.5 py-1 rounded-full text-xs font-bold ${sys.visible ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+              ${sys.visible ? 'معروض' : 'مخفي'}
+            </button>
+          </td>
+          <td class="py-3.5 px-4 flex gap-2">
+            <button onclick="openSystemFormModal('${sys.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">تعديل</button>
+            <button onclick="deleteSystem('${sys.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+
+      // Inquiries Table
+      document.getElementById('adminInquiriesTable').innerHTML = appState.inquiries.length === 0
+        ? `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-bold">لا توجد طلبات حتى الآن</td></tr>`
+        : appState.inquiries.map(inq => `
+        <tr>
+          <td class="py-3.5 px-4 font-bold text-slate-900">${inq.clientName}</td>
+          <td class="py-3.5 px-4 font-mono text-xs" dir="ltr">${inq.phone}</td>
+          <td class="py-3.5 px-4 font-bold text-primary-custom">${inq.systemName}</td>
+          <td class="py-3.5 px-4 text-slate-600 max-w-xs truncate">${inq.notes}</td>
+          <td class="py-3.5 px-4">
+            <select onchange="updateInquiryStatus('${inq.id}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold bg-slate-50">
+              <option value="جديد" ${inq.status === 'جديد' ? 'selected' : ''}>جديد</option>
+              <option value="قيد التواصل" ${inq.status === 'قيد التواصل' ? 'selected' : ''}>قيد التواصل</option>
+              <option value="تم البيع" ${inq.status === 'تم البيع' ? 'selected' : ''}>تم البيع</option>
+            </select>
+          </td>
+          <td class="py-3.5 px-4">
+            <button onclick="deleteInquiry('${inq.id}')" class="text-rose-500 hover:text-rose-700 font-bold text-xs">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openSystemFormModal(id = null) {
+      if (id) {
+        const sys = appState.systems.find(s => s.id === id);
+        document.getElementById('sysFormTitle').textContent = 'تعديل بيانات النظام';
+        document.getElementById('editSysId').value = sys.id;
+        document.getElementById('formSysName').value = sys.name;
+        document.getElementById('formSysCategory').value = sys.category;
+        document.getElementById('formSysPrice').value = sys.price;
+        document.getElementById('formSysDemo').value = sys.demoUrl || '';
+        document.getElementById('formSysImg').value = sys.image || '';
+        document.getElementById('formSysShort').value = sys.shortDesc;
+        document.getElementById('formSysDesc').value = sys.description;
+        document.getElementById('formSysFeatures').value = sys.features.join(', ');
+        document.getElementById('formSysVisible').checked = sys.visible;
+      } else {
+        document.getElementById('sysFormTitle').textContent = 'إضافة سيستم جديد';
+        document.getElementById('editSysId').value = '';
+        document.getElementById('formSysName').value = '';
+        document.getElementById('formSysPrice').value = '';
+        document.getElementById('formSysDemo').value = '';
+        document.getElementById('formSysImg').value = '';
+        document.getElementById('formSysShort').value = '';
+        document.getElementById('formSysDesc').value = '';
+        document.getElementById('formSysFeatures').value = '';
+        document.getElementById('formSysVisible').checked = true;
+      }
+      document.getElementById('systemFormModal').classList.remove('hidden');
+    }
+
+    function saveSystemForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('editSysId').value;
+      const sysData = {
+        id: id || 'sys-' + Date.now(),
+        name: document.getElementById('formSysName').value,
+        category: document.getElementById('formSysCategory').value,
+        price: document.getElementById('formSysPrice').value,
+        demoUrl: document.getElementById('formSysDemo').value,
+        image: document.getElementById('formSysImg').value,
+        shortDesc: document.getElementById('formSysShort').value,
+        description: document.getElementById('formSysDesc').value,
+        features: document.getElementById('formSysFeatures').value.split(',').map(f => f.trim()).filter(Boolean),
+        visible: document.getElementById('formSysVisible').checked,
+        views: id ? (appState.systems.find(s => s.id === id).views || 0) : 0
+      };
+
+      if (id) {
+        const idx = appState.systems.findIndex(s => s.id === id);
+        appState.systems[idx] = sysData;
+      } else {
+        appState.systems.unshift(sysData);
+      }
+
+      saveState();
+      closeModal('systemFormModal');
+    }
+
+    function toggleSystemVisibility(id) {
+      const sys = appState.systems.find(s => s.id === id);
+      if (sys) {
+        sys.visible = !sys.visible;
+        saveState();
+      }
+    }
+
+    function deleteSystem(id) {
+      if (confirm('هل أنت متأكد من حذف هذا النظام نهائياً؟')) {
+        appState.systems = appState.systems.filter(s => s.id !== id);
+        saveState();
+      }
+    }
+
+    function updateInquiryStatus(id, status) {
+      const inq = appState.inquiries.find(i => i.id === id);
+      if (inq) {
+        inq.status = status;
+        saveState();
+      }
+    }
+
+    function deleteInquiry(id) {
+      appState.inquiries = appState.inquiries.filter(i => i.id !== id);
+      saveState();
+    }
+
+    function saveSiteSettings(e) {
+      e.preventDefault();
+      appState.settings = {
+        brandName: document.getElementById('setBrandName').value,
+        heroTitle: document.getElementById('setHeroTitle').value,
+        heroSubtitle: document.getElementById('setHeroSubtitle').value,
+        whatsapp: document.getElementById('setWhatsapp').value,
+        accentColor: document.getElementById('setAccentColor').value,
+        adminPin: document.getElementById('setAdminPin').value
+      };
+      saveState();
+      alert('تم حفظ إعدادات الموقع بنجاح!');
+    }
+
+    function resetDemoData() {
+      if (confirm('سيتم مسح تعديلاتك والعودة للبيانات الافتراضية، هل أنت متأكد؟')) {
+        appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveState();
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Init
+    applySettings();
+    renderSystems();
+  </script>
+</body>
+</html>
