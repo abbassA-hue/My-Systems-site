@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منصة الأنظمة البرمجية | Systems Showcase & CMS</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -342,7 +343,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">اسم النظام</label>
-            <input type="text" id="formSysName" required placeholder="مثال: Leader ERP" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+            <input type="text" id="formSysName" required placeholder="مثال: نظام المحاسبة المتكامل" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">التصنيف</label>
@@ -411,7 +412,10 @@
   </a>
 
   <script>
-    // Default Initial Data
+    const SUPABASE_URL = 'https://sclbgnipqpsgvkjlekfy.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_H2bZBeHIuif-DpiXRu3Gag_ZnKigJX8';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     const DEFAULT_STATE = {
       settings: {
         brandName: 'Leader Tech Systems',
@@ -422,7 +426,6 @@
         adminPin: '1234'
       },
       systems: [
-        
         {
           id: 'sys-2',
           name: 'نظام POS والحسابات الشامل',
@@ -435,11 +438,12 @@
           features: ['يعمل أونلاين وأوفلاين', 'دعم قارئ الباركود والطابعات', 'إدارة الديون والعملاء', 'جرد يومي بضغطة زر'],
           visible: true,
           views: 98
-        },
+        }
+      ],
       inquiries: [
         {
           id: 'inq-1',
-          systemName: 'Leader ERP System',
+          systemName: 'نظام POS والحسابات الشامل',
           clientName: 'شركة الأفق للتجارة',
           phone: '+961 71 234 567',
           notes: 'نرغب بعرض سعر لنسخة تدعم 3 فروع.',
@@ -451,11 +455,66 @@
     let appState = JSON.parse(localStorage.getItem('custom_systems_cms_v1')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
     let isAdminLoggedIn = false;
 
-    function saveState() {
+    function saveLocalOnly() {
       localStorage.setItem('custom_systems_cms_v1', JSON.stringify(appState));
       applySettings();
       renderSystems();
       renderAdminData();
+    }
+
+    async function loadSystemsFromDB() {
+      const { data, error } = await sb
+        .from('systems')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!error && data) {
+        appState.systems = data.map(row => ({
+          id: row.id,
+          name: row.name,
+          category: row.category,
+          price: row.price,
+          shortDesc: row.short_desc,
+          description: row.description,
+          image: row.image,
+          demoUrl: row.demo_url,
+          features: Array.isArray(row.features) ? row.features : [],
+          visible: row.visible,
+          views: row.views || 0
+        }));
+      }
+      saveLocalOnly();
+    }
+
+    async function upsertSystemToDB(sys) {
+      const { error } = await sb.from('systems').upsert({
+        id: sys.id,
+        name: sys.name,
+        category: sys.category,
+        price: sys.price,
+        short_desc: sys.shortDesc,
+        description: sys.description,
+        image: sys.image,
+        demo_url: sys.demoUrl,
+        features: sys.features,
+        visible: sys.visible,
+        views: sys.views || 0
+      });
+
+      if (error) {
+        alert('تعذر الحفظ في قاعدة البيانات: ' + error.message);
+        return;
+      }
+      await loadSystemsFromDB();
+    }
+
+    async function deleteSystemFromDB(id) {
+      const { error } = await sb.from('systems').delete().eq('id', id);
+      if (error) {
+        alert('تعذر الحذف من قاعدة البيانات: ' + error.message);
+        return;
+      }
+      await loadSystemsFromDB();
     }
 
     function applySettings() {
@@ -466,7 +525,6 @@
       document.getElementById('heroSubtitle').textContent = s.heroSubtitle;
       document.getElementById('floatingWhatsapp').href = `https://wa.me/${s.whatsapp.replace(/[^0-9]/g, '')}`;
 
-      // Populate settings form
       document.getElementById('setBrandName').value = s.brandName;
       document.getElementById('setHeroTitle').value = s.heroTitle;
       document.getElementById('setHeroSubtitle').value = s.heroSubtitle;
@@ -521,18 +579,19 @@
       `).join('');
     }
 
-    function openDetailsModal(id) {
+    async function openDetailsModal(id) {
       const sys = appState.systems.find(s => s.id === id);
       if (!sys) return;
       sys.views = (sys.views || 0) + 1;
-      saveState();
+      saveLocalOnly();
+      await upsertSystemToDB(sys);
 
       document.getElementById('modalSysImg').src = sys.image || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80';
       document.getElementById('modalSysCategory').textContent = sys.category;
       document.getElementById('modalSysPrice').textContent = sys.price;
       document.getElementById('modalSysName').textContent = sys.name;
       document.getElementById('modalSysDesc').textContent = sys.description;
-      document.getElementById('modalSysFeatures').innerHTML = sys.features.map(f => `
+      document.getElementById('modalSysFeatures').innerHTML = (sys.features || []).map(f => `
         <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">✓</span><span>${f}</span></li>
       `).join('');
 
@@ -570,12 +629,11 @@
         notes: document.getElementById('inqNotes').value || '-',
         status: 'جديد'
       });
-      saveState();
+      saveLocalOnly();
       closeModal('inquiryModal');
       alert('تم إرسال طلبك بنجاح! سنتواصل معك في أقرب وقت.');
     }
 
-    // Admin Gate & Views
     function openAdminGate() {
       if (isAdminLoggedIn) {
         switchView('admin');
@@ -626,13 +684,11 @@
     }
 
     function renderAdminData() {
-      // Stats
       document.getElementById('statTotalSystems').textContent = appState.systems.length;
       document.getElementById('statActiveSystems').textContent = appState.systems.filter(s => s.visible).length;
       document.getElementById('statTotalInquiries').textContent = appState.inquiries.length;
       document.getElementById('statTotalViews').textContent = appState.systems.reduce((acc, s) => acc + (s.views || 0), 0);
 
-      // Systems Table
       document.getElementById('adminSystemsTable').innerHTML = appState.systems.map(sys => `
         <tr>
           <td class="py-3.5 px-4 font-bold text-slate-900">${sys.name}</td>
@@ -650,7 +706,6 @@
         </tr>
       `).join('');
 
-      // Inquiries Table
       document.getElementById('adminInquiriesTable').innerHTML = appState.inquiries.length === 0
         ? `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-bold">لا توجد طلبات حتى الآن</td></tr>`
         : appState.inquiries.map(inq => `
@@ -685,7 +740,7 @@
         document.getElementById('formSysImg').value = sys.image || '';
         document.getElementById('formSysShort').value = sys.shortDesc;
         document.getElementById('formSysDesc').value = sys.description;
-        document.getElementById('formSysFeatures').value = sys.features.join(', ');
+        document.getElementById('formSysFeatures').value = (sys.features || []).join(', ');
         document.getElementById('formSysVisible').checked = sys.visible;
       } else {
         document.getElementById('sysFormTitle').textContent = 'إضافة سيستم جديد';
@@ -702,9 +757,11 @@
       document.getElementById('systemFormModal').classList.remove('hidden');
     }
 
-    function saveSystemForm(e) {
+    async function saveSystemForm(e) {
       e.preventDefault();
       const id = document.getElementById('editSysId').value;
+      const existing = id ? appState.systems.find(s => s.id === id) : null;
+
       const sysData = {
         id: id || 'sys-' + Date.now(),
         name: document.getElementById('formSysName').value,
@@ -716,32 +773,24 @@
         description: document.getElementById('formSysDesc').value,
         features: document.getElementById('formSysFeatures').value.split(',').map(f => f.trim()).filter(Boolean),
         visible: document.getElementById('formSysVisible').checked,
-        views: id ? (appState.systems.find(s => s.id === id).views || 0) : 0
+        views: existing ? (existing.views || 0) : 0
       };
 
-      if (id) {
-        const idx = appState.systems.findIndex(s => s.id === id);
-        appState.systems[idx] = sysData;
-      } else {
-        appState.systems.unshift(sysData);
-      }
-
-      saveState();
+      await upsertSystemToDB(sysData);
       closeModal('systemFormModal');
     }
 
-    function toggleSystemVisibility(id) {
+    async function toggleSystemVisibility(id) {
       const sys = appState.systems.find(s => s.id === id);
       if (sys) {
         sys.visible = !sys.visible;
-        saveState();
+        await upsertSystemToDB(sys);
       }
     }
 
-    function deleteSystem(id) {
+    async function deleteSystem(id) {
       if (confirm('هل أنت متأكد من حذف هذا النظام نهائياً؟')) {
-        appState.systems = appState.systems.filter(s => s.id !== id);
-        saveState();
+        await deleteSystemFromDB(id);
       }
     }
 
@@ -749,13 +798,13 @@
       const inq = appState.inquiries.find(i => i.id === id);
       if (inq) {
         inq.status = status;
-        saveState();
+        saveLocalOnly();
       }
     }
 
     function deleteInquiry(id) {
       appState.inquiries = appState.inquiries.filter(i => i.id !== id);
-      saveState();
+      saveLocalOnly();
     }
 
     function saveSiteSettings(e) {
@@ -768,14 +817,15 @@
         accentColor: document.getElementById('setAccentColor').value,
         adminPin: document.getElementById('setAdminPin').value
       };
-      saveState();
+      saveLocalOnly();
       alert('تم حفظ إعدادات الموقع بنجاح!');
     }
 
-    function resetDemoData() {
-      if (confirm('سيتم مسح تعديلاتك والعودة للبيانات الافتراضية، هل أنت متأكد؟')) {
+    async function resetDemoData() {
+      if (confirm('سيتم مسح تعديلاتك المحلية وإعادة تحميل الأنظمة من قاعدة البيانات، هل أنت متأكد؟')) {
+        localStorage.removeItem('custom_systems_cms_v1');
         appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        saveState();
+        await loadSystemsFromDB();
       }
     }
 
@@ -786,6 +836,7 @@
     // Init
     applySettings();
     renderSystems();
+    loadSystemsFromDB();
   </script>
 </body>
 </html>
